@@ -11,12 +11,19 @@ La rama `abuela` lleva estos cambios sobre la versión oficial:
 
 ## Compilar e instalar
 
-Necesita JDK 21 (`brew install openjdk@21`) y el SDK de Android, que está en `~/Library/Android/sdk`.
-La clave de firma está en `~/.android/baldphone-abuela/`. **No la borres**: sin ella no se puede actualizar la app sin desinstalarla.
+Todo está en el disco externo **Contenido multimedia**, en `Desarrollo/baldphone-abuela/`:
+- `codigo/`: este proyecto. En el Mac hay un acceso directo en `~/80_Codigo_y_desarrollo/Proyectos_propios/baldphone-abuela`.
+- `android-sdk/`: el SDK de Android.
+- `gradle-cache/`: la caché de Gradle. Se puede borrar; se vuelve a descargar al compilar.
+- `clave-firma-COPIA/`: copia de seguridad de la clave de firma.
+
+La clave de firma está en el Mac, en `~/.android/baldphone-abuela/`, y hay una copia en el disco. **No la borres**: sin ella no se puede actualizar la app sin desinstalarla.
+También hace falta JDK 21 (`brew install openjdk@21`).
 
 ```bash
 cp ~/.android/baldphone-abuela/release-key.jks ~/.android/baldphone-abuela/keystore.properties app/
-export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=$HOME/Library/Android/sdk
+D="/Volumes/Contenido multimedia/Desarrollo/baldphone-abuela"
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME="$D/android-sdk" GRADLE_USER_HOME="$D/gradle-cache"
 sh ./gradlew assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
