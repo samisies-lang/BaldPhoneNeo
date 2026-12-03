@@ -46,8 +46,10 @@ object PhoneNumberUtils {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE)
                 == PackageManager.PERMISSION_GRANTED
             ) {
-                val emergencyNumbers = telephony.emergencyNumberList
-                val primary = emergencyNumbers.values.flatten().firstOrNull()
+                val emergencyNumbers = telephony.emergencyNumberList.values.flatten()
+                // Prefer the general emergency number 112 (EU) when the network lists it.
+                emergencyNumbers.firstOrNull { it.number == "112" }?.let { return it.number }
+                val primary = emergencyNumbers.firstOrNull()
                 if (primary != null) return primary.number
             }
         }

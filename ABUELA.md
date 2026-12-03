@@ -1,0 +1,33 @@
+# BaldPhone Neo, versión de la abuela
+
+Versión de [BaldPhone Neo](https://github.com/DamianKuzmiak/BaldPhoneNeo) 15.1.1 para su ZTE Blade A53 Pro (Android 12).
+La rama `abuela` lleva estos cambios sobre la versión oficial:
+
+- **Traducción al gallego**: `app/src/main/res/values-b+gl/strings.xml`. Se le envió al desarrollador en el issue #6.
+- **Orden de los contactos**: los contactos anclados y los del SOS salen en el orden en que se añaden, gracias a `PinOrder.java`. Antes iban en orden alfabético o aleatorio.
+- **Quitar del SOS**: con una pulsación larga sobre un contacto del SOS aparece "Quitar de SOS".
+- **Emerxencias llama al 112**: antes llamaba al primer número de la lista de la SIM, que podía ser el 091 o el 062.
+- **Portada primero**: si la página de Notas está oculta, la portada es la página 1 y la de Axustes va a su derecha.
+
+## Compilar e instalar
+
+Necesita JDK 21 (`brew install openjdk@21`) y el SDK de Android, que está en `~/Library/Android/sdk`.
+La clave de firma está en `~/.android/baldphone-abuela/`. **No la borres**: sin ella no se puede actualizar la app sin desinstalarla.
+
+```bash
+cp ~/.android/baldphone-abuela/release-key.jks ~/.android/baldphone-abuela/keystore.properties app/
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=$HOME/Library/Android/sdk
+sh ./gradlew assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+**Después de cada reinstalación**, hay que volver a activar el permiso de accesibilidad de BaldPhone Neo en Axustes → Accesibilidade → BaldPhone Neo, porque Android lo desactiva al actualizar.
+
+## Pasar a una versión nueva del desarrollador
+
+```bash
+git fetch upstream --tags
+git rebase <nueva-versión>   # por ejemplo v15.2.0
+```
+
+Si el desarrollador ya ha incluido el gallego, se descarta nuestro `values-b+gl`.

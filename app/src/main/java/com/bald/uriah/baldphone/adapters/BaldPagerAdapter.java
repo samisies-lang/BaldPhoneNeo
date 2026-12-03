@@ -55,12 +55,17 @@ public class BaldPagerAdapter extends BaldViewAdapter {
     @SuppressWarnings("unchecked")
     public List<Object> pinnedList = Collections.EMPTY_LIST;
     private int numItemsBefore, numItems;
+    /** When the notes page is hidden, the home page goes first and the apps page (HomePage2) right after it. */
+    private final boolean homeFirst;
+    private final int offset;
     private HomeScreenActivity homeScreen;
 
     public BaldPagerAdapter(HomeScreenActivity homeScreen) {
         this.homeScreen = homeScreen;
-        startingPage = (Prefs.getNoteVisible() ? 2 : 1);
-        numItems = numItemsBefore = startingPage + 1;
+        homeFirst = !Prefs.getNoteVisible();
+        startingPage = homeFirst ? 0 : 2;
+        offset = homeFirst ? 0 : 1;
+        numItems = numItemsBefore = homeFirst ? 2 : 3;
     }
 
     /** Loads the pinned items (apps + contacts) off the UI thread. */
@@ -87,12 +92,22 @@ public class BaldPagerAdapter extends BaldViewAdapter {
                 view.setTag(NotesView.TAG);
                 break;
             case 0:
-                view = new HomePage2(homeScreen);
-                view.setTag(HomePage2.TAG);
+                if (homeFirst) {
+                    view = new HomePage1(homeScreen, null);
+                    view.setTag(HomePage1.Companion.getTAG());
+                } else {
+                    view = new HomePage2(homeScreen);
+                    view.setTag(HomePage2.TAG);
+                }
                 break;
             case 1:
-                view = new HomePage1(homeScreen, null);
-                view.setTag(HomePage1.Companion.getTAG());
+                if (homeFirst) {
+                    view = new HomePage2(homeScreen);
+                    view.setTag(HomePage2.TAG);
+                } else {
+                    view = new HomePage1(homeScreen, null);
+                    view.setTag(HomePage1.Companion.getTAG());
+                }
                 break;
             default:
                 HomeViewFactory homeFragmentFactory = factoryPool.acquire();
@@ -114,13 +129,13 @@ public class BaldPagerAdapter extends BaldViewAdapter {
     @NonNull
     @Override
     public Object instantiateItem(@NonNull ViewGroup container, int position) {
-        final int virtualPosition = position - (startingPage - 1);
+        final int virtualPosition = position - offset;
         return super.instantiateItem(container, virtualPosition);
     }
 
     @Override
     public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
-        final int virtualPosition = position - (startingPage - 1);
+        final int virtualPosition = position - offset;
         super.destroyItem(container, virtualPosition, object);
         if (object instanceof HomeViewFactory) {
             final HomeViewFactory homeFragmentFactory = (HomeViewFactory) object;

@@ -56,7 +56,7 @@ public class SOSActivity extends BaldActivity {
     private BaldLinearLayoutButton[] ec;
     private BaldLinearLayoutButton ecReal;
 
-    private static void setupEC(BaldLinearLayoutButton baldLinearLayoutButton, MiniContact miniContact) {
+    private void setupEC(BaldLinearLayoutButton baldLinearLayoutButton, MiniContact miniContact) {
         if (miniContact.photo != null)
             ((ImageView) baldLinearLayoutButton.getChildAt(0)).setImageURI(Uri.parse(miniContact.photo));
         else
@@ -70,6 +70,19 @@ public class SOSActivity extends BaldActivity {
             } else {
                 BaldToast.error(v.getContext(), "Could not find a phone number for this contact");
             }
+        });
+        // Long press: offer to remove this contact from SOS, so the order can be changed by re-adding.
+        baldLinearLayoutButton.setOnLongClickListener(v -> {
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(miniContact.name)
+                    .setMessage(R.string.remove_from_sos)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> {
+                        PinHelper.removeContact(this, miniContact.lookupKey);
+                        recreate();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return true;
         });
     }    private final ActivityResultLauncher<Intent> pickContactLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -145,6 +158,7 @@ public class SOSActivity extends BaldActivity {
             }
             newSet.add(lookupKey);
             sharedPreferences.edit().putStringSet(HomeScreenPinHelper.PinnedContactPreferences.SOS_KEY, newSet).apply();
+            com.bald.uriah.baldphone.databases.home_screen_pins.PinOrder.append(sharedPreferences, HomeScreenPinHelper.PinnedContactPreferences.SOS_ORDER_KEY, lookupKey);
             return true;
         }
 
@@ -163,6 +177,7 @@ public class SOSActivity extends BaldActivity {
                 newSet = new HashSet<>(befSet);
             newSet.remove(lookupKey);
             sharedPreferences.edit().putStringSet(HomeScreenPinHelper.PinnedContactPreferences.SOS_KEY, newSet).apply();
+            com.bald.uriah.baldphone.databases.home_screen_pins.PinOrder.remove(sharedPreferences, HomeScreenPinHelper.PinnedContactPreferences.SOS_ORDER_KEY, lookupKey);
         }
 
         /**
@@ -200,7 +215,7 @@ public class SOSActivity extends BaldActivity {
                     throw new AssertionError(e);
                 }
             }
-            Collections.sort(ret, (o1, o2) -> o1.name.compareTo(o2.name));
+            com.bald.uriah.baldphone.databases.home_screen_pins.PinOrder.sort(context.getSharedPreferences(SHARED_PREFS_KEY, Context.MODE_PRIVATE), HomeScreenPinHelper.PinnedContactPreferences.SOS_ORDER_KEY, ret);
             return ret;
         }
     }

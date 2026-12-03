@@ -73,7 +73,7 @@ public class HomeScreenPinHelper {
                 throw new AssertionError(e);
             }
         }
-        Collections.sort(ret, (o1, o2) -> o1.name.compareTo(o2.name));
+        PinOrder.sort(context.getSharedPreferences(SHARED_PREFS_KEY, Context.MODE_PRIVATE), PinnedContactPreferences.ORDER_KEY, ret);
         return ret;
     }
 
@@ -87,6 +87,7 @@ public class HomeScreenPinHelper {
             newSet = new HashSet<>(befSet);
         newSet.add(lookupKey);
         sharedPreferences.edit().putStringSet(SET_KEY, newSet).apply();
+        PinOrder.append(sharedPreferences, PinnedContactPreferences.ORDER_KEY, lookupKey);
     }
 
     public static boolean isPinned(Context context, String lookupKey) {
@@ -104,6 +105,7 @@ public class HomeScreenPinHelper {
             newSet = new HashSet<>(befSet);
         newSet.remove(lookupKey);
         sharedPreferences.edit().putStringSet(SET_KEY, newSet).apply();
+        PinOrder.remove(sharedPreferences, PinnedContactPreferences.ORDER_KEY, lookupKey);
     }
 
     public static List<Object> getAll(Context context) {
@@ -122,5 +124,7 @@ public class HomeScreenPinHelper {
         public static final String KEY = "PINNED_CONTACTS_KEY";
         public static final String SET_KEY = "PINNED_CONTACTS_SET_KEY";
         public static final String SOS_KEY = "PINNED_CONTACTS_SET_KEY_SOS";
+        public static final String ORDER_KEY = "PINNED_CONTACTS_ORDER_KEY";
+        public static final String SOS_ORDER_KEY = "PINNED_CONTACTS_ORDER_KEY_SOS";
     }
 }
