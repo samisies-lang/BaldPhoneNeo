@@ -27,11 +27,17 @@ import app.baldphone.neo.launcher.apps.getUserForSerialNumber
 import app.baldphone.neo.ui.dialogs.BaldSnackbar
 
 private const val TAG = "IntentUtils"
+const val GEMINI_PACKAGE = "com.google.android.apps.bard"
 
 /**
  * Launches the system voice assistant (ACTION_VOICE_COMMAND).
  */
 fun Context.launchAssistant() {
+    // Gemini first: on recent Google app versions ACTION_VOICE_COMMAND closes at once.
+    packageManager.getLaunchIntentForPackage(GEMINI_PACKAGE)?.let {
+        startActivitySafe(intent = it, flags = FLAG_ACTIVITY_NEW_TASK, errorMsgRes = R.string.your_phone_doesnt_have_assistant_installed)
+        return
+    }
     startActivitySafe(
         intent = Intent(Intent.ACTION_VOICE_COMMAND),
         flags = FLAG_ACTIVITY_NEW_TASK,

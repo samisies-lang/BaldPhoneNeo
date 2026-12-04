@@ -98,7 +98,9 @@ public class HomePage2 extends HomeView {
 
         clickListenerForAbstractOpener(
                 Uri.parse("http://www.google.com"), bt_internet, iv_internet, tv_internet);
-        clickListenerForAbstractOpener(Uri.parse("geo:0,0"), bt_maps, iv_maps, tv_maps);
+        if (!setupGemini(bt_maps, iv_maps, tv_maps)) {
+            clickListenerForAbstractOpener(Uri.parse("geo:0,0"), bt_maps, iv_maps, tv_maps);
+        }
 
         if (bt_photo != null) {
             bt_photo.setOnClickListener(
@@ -126,6 +128,25 @@ public class HomePage2 extends HomeView {
             bt_alarms.setOnClickListener(
                     v -> homeScreen.startActivity(new Intent(homeScreen, AlarmsActivity.class)));
         }
+    }
+
+    /** Abuela: the Maps button opens Gemini when it is installed. */
+    private boolean setupGemini(View bt, ImageView iv, TextView tv) {
+        final Intent launch = packageManager.getLaunchIntentForPackage(
+                app.baldphone.neo.utils.IntentUtilsKt.GEMINI_PACKAGE);
+        if (launch == null) return false;
+        try {
+            final android.content.pm.ApplicationInfo info = packageManager.getApplicationInfo(
+                    app.baldphone.neo.utils.IntentUtilsKt.GEMINI_PACKAGE, 0);
+            if (S.isValidContextForGlide(iv.getContext())) {
+                Glide.with(iv).load(info.loadIcon(packageManager)).into(iv);
+            }
+            tv.setText(info.loadLabel(packageManager));
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+        bt.setOnClickListener(v -> homeScreen.startActivity(launch));
+        return true;
     }
 
     private void clickListenerForAbstractOpener(
