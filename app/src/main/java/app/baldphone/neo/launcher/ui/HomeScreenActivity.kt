@@ -45,6 +45,7 @@ import app.baldphone.neo.permissions.PermissionRepository
 import app.baldphone.neo.settings.ui.SettingsActivity
 import app.baldphone.neo.ui.dialogs.BaldSnackbar
 import app.baldphone.neo.ui.dialogs.showErrorSnackbar
+import app.baldphone.neo.utils.AnyDeskKeeper
 import app.baldphone.neo.utils.HomeAppUtils
 import app.baldphone.neo.utils.startActivitySafe
 
@@ -106,6 +107,9 @@ class HomeScreenActivity : BaseActivity() {
         Log.v(TAG, "onResume")
 
         if (isFinishing || isDestroyed) return
+
+        // Abuela: switch AnyDesk remote control back on if Android turned it off.
+        AnyDeskKeeper.ensureEnabled(this)
 
         // User may have returned from Settings after granting missing permissions.
         if (!permissionBannerDismissed) {
