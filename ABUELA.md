@@ -30,6 +30,24 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 **Después de cada reinstalación**, hay que volver a activar el permiso de accesibilidad de BaldPhone Neo en Axustes → Accesibilidade → BaldPhone Neo, porque Android lo desactiva al actualizar.
 
+### Compilar sin el disco externo
+
+`~/.android/baldphone-build/build.sh` descarga el kit de Android en el disco interno
+(`~/.android/baldphone-build/`), baja la rama `abuela`, compila firmado con la clave de
+siempre y deja el APK en `~/.android/baldphone-build/out/`.
+
+### AnyDesk: que no se apague el control remoto
+
+Android apaga el servicio de accesibilidad de AnyDesk (AD1) cuando la app se actualiza o
+se cierra. BaldPhone lo vuelve a encender cada vez que se vuelve a la pantalla de inicio,
+pero solo si tiene este permiso, que se da **una vez** con el cable:
+
+```bash
+adb shell pm grant app.baldphone.neo android.permission.WRITE_SECURE_SETTINGS
+```
+
+Además conviene dejar AnyDesk y AD1 con la batería en «Sen restricións».
+
 ## Pasar a una versión nueva del desarrollador
 
 ```bash
