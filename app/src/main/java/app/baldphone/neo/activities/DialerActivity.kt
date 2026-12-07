@@ -6,6 +6,7 @@ package app.baldphone.neo.activities
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.util.Log
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -18,6 +19,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+
+import java.util.Locale
 
 import kotlinx.coroutines.launch
 
@@ -45,6 +48,7 @@ class DialerActivity : BaseActivity() {
     private val viewModel: DialerViewModel by viewModels()
     private lateinit var binding: DialerBinding
     private var dtmfManager: DtmfManager? = null
+    private var digitSpeaker: DigitSpeaker? = null
     private var isPageLoading = false
 
     private val adapter by lazy {
@@ -71,6 +75,9 @@ class DialerActivity : BaseActivity() {
             } else {
                 null
             }
+
+        // Abuela: read each pressed digit aloud.
+        digitSpeaker = DigitSpeaker(this)
 
         setupRecyclerView()
         setupDialPad()
@@ -109,6 +116,8 @@ class DialerActivity : BaseActivity() {
     override fun onDestroy() {
         dtmfManager?.release()
         dtmfManager = null
+        digitSpeaker?.shutdown()
+        digitSpeaker = null
         super.onDestroy()
     }
 
@@ -212,7 +221,8 @@ class DialerActivity : BaseActivity() {
 
     private fun handleDialClick(char: Char, tone: Int) {
         binding.dialPad.root.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-        dtmfManager?.playTone(tone)
+        // When speech is available, the spoken digit replaces the beep.
+        if (digitSpeaker?.speak(char) != true) dtmfManager?.playTone(tone)
         viewModel.addDigit(char)
     }
 
@@ -290,6 +300,43 @@ class DialerActivity : BaseActivity() {
 
         fun release() {
             toneGenerator.release()
+        }
+    }
+
+    /** Speaks dial pad digits in Galician when the voice is installed, otherwise in Spanish. */
+    private class DigitSpeaker(context: android.content.Context) {
+        private var ready = false
+        private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status ->
+            if (status == TextToSpeech.SUCCESS) configure()
+        }
+
+        private fun configure() {
+            val candidates = listOf(Locale("gl", "ES"), Locale("es", "ES"))
+            for (locale in candidates) {
+                if (tts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) {
+                    tts.language = locale
+                    tts.setSpeechRate(0.9f)
+                    ready = true
+                    return
+                }
+            }
+        }
+
+        /** Returns true when the digit was sent to the speech engine. */
+        fun speak(char: Char): Boolean {
+            if (!ready) return false
+            val text = when (char) {
+                '*' -> "asterisco"
+                '#' -> "almohadilla"
+                '+' -> "más"
+                else -> char.toString()
+            }
+            return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "digit") == TextToSpeech.SUCCESS
+        }
+
+        fun shutdown() {
+            tts.stop()
+            tts.shutdown()
         }
     }
 }
